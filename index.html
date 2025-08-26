@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GhostLottery Pro</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #00f0ff;
+      --secondary: #7a04eb;
+      --accent: #fe00fe;
+      --dark: #0a0e17;
+      --darker: #050811;
+      --success: #00ff9d;
+      --danger: #ff4d8d;
+      --text: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.7);
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Exo 2', 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, var(--darker), var(--dark));
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* Animated gradient background */
+    .gradient-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      background: linear-gradient(-45deg, #0a0e17, #0d1528, #131b35, #0f172a);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+    }
+    
+    /* Grid overlay */
+    .grid-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: 
+        linear-gradient(rgba(10, 14, 23, 0.7) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(10, 14, 23, 0.7) 1px, transparent 1px);
+      background-size: 30px 30px;
+      z-index: -1;
+      pointer-events: none;
+    }
+    
+    /* Password overlay */
+    #passwordOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 10000;
+      background: rgba(5, 8, 17, 0.95);
+      backdrop-filter: blur(10px);
+    }
+    
+    /* Neon login container */
+    .neon-login-container {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      perspective: 1000px;
+    }
+    
+    /* Neon login card */
+    .neon-login {
+      background: rgba(10, 14, 23, 0.6);
+      padding: 50px 40px;
+      border-radius: 20px;
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.3),
+                  0 0 50px rgba(122, 4, 235, 0.2),
+                  inset 0 0 25px rgba(0, 240, 255, 0.1);
+      text-align: center;
+      transform-style: preserve-3d;
+      animation: float 8s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .neon-login::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(0, 240, 255, 0.1), transparent);
+      transform: rotate(45deg);
+      animation: shine 10s infinite;
+      z-index: 0;
+    }
+    
+    .login-content {
+      position: relative;
+      z-index: 1;
+    }
+    
+    .login-header {
+      margin-bottom: 35px;
+    }
+    
+    .login-icon {
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 25px;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.6);
+      animation: pulse 4s infinite;
+    }
+    
+    .login-icon i {
+      font-size: 36px;
+      color: white;
+    }
+    
+    .login-header h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+      letter-spacing: 2px;
+      background: linear-gradient(to right, var(--primary), var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.5);
+      animation: glow 2s ease-in-out infinite alternate;
+    }
+    
+    .login-header p {
+      font-size: 1.1rem;
+      opacity: 0.8;
+      letter-spacing: 0.5px;
+      color: var(--text-secondary);
+    }
+    
+    .input-group {
+      position: relative;
+      margin-bottom: 30px;
+    }
+    
+    #passwordInput {
+      padding: 18px 25px;
+      font-size: 1.1rem;
+      border-radius: 15px;
+      border: none;
+      outline: none;
+      width: 100%;
+      background: rgba(15, 20, 35, 0.4);
+      color: white;
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+      font-family: 'Exo 2', sans-serif;
+    }
+    
+    #passwordInput:focus {
+      border-color: var(--primary);
+      background: rgba(0, 240, 255, 0.1);
+      box-shadow: 0 0 0 4px rgba(0, 240, 255, 0.2),
+                  0 0 30px rgba(0, 240, 255, 0.4);
+      transform: translateY(-3px);
+    }
+    
+    #passwordInput::placeholder {
+      color: rgba(200, 230, 255, 0.5);
+    }
+    
+    .login-btn {
+      padding: 18px 0;
+      font-size: 1.2rem;
+      background: linear-gradient(145deg, var(--secondary), var(--primary));
+      color: white;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(122, 4, 235, 0.4), 
+                  inset 0 4px 15px rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+      width: 100%;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+      font-family: 'Orbitron', sans-serif;
+    }
+    
+    .login-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(145deg, var(--primary), var(--accent));
+      z-index: -1;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    
+    .login-btn:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(122, 4, 235, 0.5), 
+                  inset 0 4px 20px rgba(255, 255, 255, 0.4);
+    }
+    
+    .login-btn:hover::before {
+      opacity: 1;
+    }
+    
+    .login-btn:active {
+      transform: translateY(1px);
+      box-shadow: 0 4px 15px rgba(122, 4, 235, 0.3), 
+                  inset 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    
+    #errorMsg {
+      color: var(--danger);
+      margin-top: 20px;
+      font-size: 1.1rem;
+      min-height: 28px;
+      font-weight: 500;
+      text-shadow: 0 0 10px rgba(255, 77, 141, 0.4);
+    }
+    
+    .floating-objects {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+    }
+    
+    .floating-object {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(0, 240, 255, 0.2);
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+      animation: floatAround 20s infinite linear;
+    }
+    
+    .floating-object:nth-child(1) {
+      top: 10%;
+      left: 20%;
+      width: 20px;
+      height: 20px;
+      animation-delay: 0s;
+      animation-duration: 22s;
+    }
+    
+    .floating-object:nth-child(2) {
+      top: 70%;
+      left: 80%;
+      width: 30px;
+      height: 30px;
+      animation-delay: 3s;
+      animation-duration: 25s;
+    }
+    
+    .floating-object:nth-child(3) {
+      top: 40%;
+      left: 10%;
+      width: 15px;
+      height: 15px;
+      animation-delay: 5s;
+      animation-duration: 20s;
+    }
+    
+    .floating-object:nth-child(4) {
+      top: 20%;
+      left: 70%;
+      width: 25px;
+      height: 25px;
+      animation-delay: 2s;
+      animation-duration: 28s;
+    }
+    
+    .floating-object:nth-child(5) {
+      top: 80%;
+      left: 30%;
+      width: 18px;
+      height: 18px;
+      animation-delay: 4s;
+      animation-duration: 24s;
+    }
+    
+    /* Main content styling */
+    iframe {
+      width: 100vw;
+      height: 100vh;
+      border: none;
+      display: block;
+      z-index: 1;
+    }
+    
+    /* Enhanced VIP Panel */
+    #vipPanel {
+      position: fixed;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 96%;
+      max-width: 1300px;
+      padding: 25px 35px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10000;
+      border-radius: 25px;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      background: rgba(10, 14, 23, 0.7);
+      backdrop-filter: blur(25px);
+      -webkit-backdrop-filter: blur(25px);
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
+                  0 0 50px rgba(0, 240, 255, 0.2) inset;
+    }
+    
+    .panel-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 20px;
+    }
+    
+    .panel-label {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      font-weight: 500;
+    }
+    
+    .panel-label i {
+      margin-right: 10px;
+      font-size: 1.2rem;
+      color: var(--primary);
+    }
+    
+    .panel-value {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 700;
+      text-shadow: 0 0 15px rgba(0, 240, 255, 0.9);
+      background: rgba(0, 240, 255, 0.15);
+      padding: 12px 20px;
+      border-radius: 15px;
+      min-width: 150px;
+      text-align: center;
+      font-size: 1.3rem;
+      border: 1px solid rgba(0, 240, 255, 0.3);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s ease;
+    }
+    
+    /* Enhanced Toggle button */
+    #toggleIcon {
+      position: fixed;
+      bottom: 35px;
+      right: 35px;
+      width: 80px;
+      height: 80px;
+      font-size: 36px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--primary), var(--secondary));
+      color: white;
+      border: 1px solid rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.7), 
+                  0 0 40px rgba(122, 4, 235, 0.6), 
+                  inset 0 0 25px rgba(0, 240, 255, 0.4);
+      display: none;
+      cursor: pointer;
+      z-index: 10001;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      font-family: 'Orbitron', sans-serif;
+    }
+    
+    #toggleIcon:hover {
+      transform: scale(1.2) rotate(15deg);
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.9), 
+                  0 0 55px rgba(122, 4, 235, 0.7), 
+                  inset 0 0 30px rgba(0, 240, 255, 0.5);
+    }
+    
+    /* Enhanced Percentage display */
+    .percentage-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-left: 25px;
+    }
+    
+    .percentage-label {
+      font-size: 1.1rem;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+    }
+    
+    .percentage-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+      text-shadow: 0 0 15px rgba(0, 240, 255, 1);
+      margin-bottom: 8px;
+      font-family: 'Orbitron', sans-serif;
+    }
+    
+    .percentage-bar {
+      width: 140px;
+      height: 10px;
+      background: rgba(0, 40, 80, 0.4);
+      border-radius: 5px;
+      overflow: hidden;
+      margin-top: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3) inset;
+    }
+    
+    .percentage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      border-radius: 5px;
+      transition: width 0.7s ease;
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.7);
+    }
+    
+    /* Password Link Styling */
+    .password-link {
+      margin-top: 20px;
+      font-size: 1rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: inline-block;
+      font-weight: 500;
+    }
+    
+    .password-link:hover {
+      color: var(--primary);
+      text-shadow: 0 0 10px rgba(0, 240, 255, 0.6);
+      transform: translateY(-3px);
+    }
+    
+    /* Red/Green color styles - UPDATED */
+    .prediction-Red {
+      color: var(--danger) !important;
+      text-shadow: 0 0 15px rgba(255, 77, 141, 0.9) !important;
+      background: rgba(255, 77, 141, 0.15) !important;
+      border: 1px solid rgba(255, 77, 141, 0.3) !important;
+    }
+    
+    .prediction-Green {
+      color: var(--success) !important;
+      text-shadow: 0 0 15px rgba(0, 255, 157, 0.9) !important;
+      background: rgba(0, 255, 157, 0.15) !important;
+      border: 1px solid rgba(0, 255, 157, 0.3) !important;
+    }
+    
+    /* Animations */
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-15px) scale(0.95); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(3deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+    
+    @keyframes floatAround {
+      0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+      25% { transform: translate(30px, 40px) rotate(90deg) scale(1.1); }
+      50% { transform: translate(0, 80px) rotate(180deg) scale(1); }
+      75% { transform: translate(-30px, 40px) rotate(270deg) scale(0.9); }
+      100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+    }
+    
+    @keyframes shine {
+      0% { left: -100%; }
+      20% { left: 100%; }
+      100% { left: 100%; }
+    }
+    
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0.6); }
+      70% { box-shadow: 0 0 0 20px rgba(0, 240, 255, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(0, 240, 255, 0); }
+    }
+    
+    @keyframes glow {
+      0% { text-shadow: 0 0 5px rgba(0, 240, 255, 0.7); }
+      50% { text-shadow: 0 0 20px rgba(0, 240, 255, 1), 0 0 30px rgba(0, 240, 255, 0.7); }
+      100% { text-shadow: 0 0 5px rgba(0, 240, 255, 0.7); }
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      #vipPanel {
+        padding: 20px 25px;
+      }
+      
+      .panel-value {
+        min-width: 130px;
+        font-size: 1.1rem;
+        padding: 10px 15px;
+      }
+      
+      .percentage-bar {
+        width: 120px;
+      }
+    }
+    
+    @media (max-width: 1024px) {
+      #vipPanel {
+        flex-wrap: wrap;
+        justify-content: center;
+        padding: 18px;
+      }
+      
+      .panel-section {
+        margin: 12px;
+        min-width: 170px;
+      }
+      
+      .neon-login {
+        padding: 40px 30px;
+      }
+      
+      .login-header h2 {
+        font-size: 2rem;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      #vipPanel {
+        top: 15px;
+        width: 98%;
+        padding: 15px;
+      }
+      
+      .panel-section {
+        min-width: 150px;
+        padding: 0 10px;
+      }
+      
+      .panel-value {
+        min-width: 110px;
+        font-size: 1rem;
+        padding: 8px 12px;
+      }
+      
+      .percentage-bar {
+        width: 100px;
+      }
+      
+      .neon-login {
+        padding: 30px 25px;
+        margin: 0 15px;
+      }
+      
+      .login-header h2 {
+        font-size: 1.8rem;
+      }
+      
+      #passwordInput {
+        padding: 16px 20px;
+        font-size: 1rem;
+      }
+      
+      .login-btn {
+        padding: 16px 0;
+        font-size: 1.1rem;
+      }
+      
+      .login-icon {
+        width: 70px;
+        height: 70px;
+      }
+      
+      .login-icon i {
+        font-size: 28px;
+      }
+      
+      #toggleIcon {
+        width: 70px;
+        height: 70px;
+        font-size: 30px;
+        bottom: 25px;
+        right: 25px;
+      }
+    }
+    
+    @media (max-width: 600px) {
+      #vipPanel {
+        flex-direction: column;
+        align-items: stretch;
+        width: 95%;
+        border-radius: 20px;
+      }
+      
+      .panel-section {
+        flex-direction: row;
+        justify-content: space-between;
+        margin: 10px 0;
+        min-width: auto;
+      }
+      
+      .panel-label {
+        margin-bottom: 0;
+        font-size: 0.9rem;
+      }
+      
+      .panel-value {
+        min-width: 100px;
+        font-size: 0.95rem;
+      }
+      
+      .percentage-container {
+        margin-left: 0;
+        flex-direction: row;
+        justify-content: space-between;
+        width: 100%;
+        margin-top: 12px;
+      }
+      
+      .percentage-label {
+        margin-bottom: 0;
+        font-size: 0.9rem;
+      }
+      
+      .percentage-value {
+        order: 3;
+        font-size: 1.1rem;
+      }
+      
+      .percentage-bar {
+        width: 70px;
+        margin: 0 10px;
+      }
+      
+      .login-header h2 {
+        font-size: 1.6rem;
+      }
+      
+      .login-header p {
+        font-size: 1rem;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .neon-login {
+        padding: 25px 20px;
+      }
+      
+      .login-header h2 {
+        font-size: 1.4rem;
+      }
+      
+      .login-icon {
+        width: 60px;
+        height: 60px;
+      }
+      
+      .login-icon i {
+        font-size: 24px;
+      }
+      
+      #passwordInput {
+        padding: 14px 18px;
+      }
+      
+      .login-btn {
+        padding: 14px 0;
+        font-size: 1rem;
+      }
+      
+      #toggleIcon {
+        width: 60px;
+        height: 60px;
+        font-size: 26px;
+        bottom: 20px;
+        right: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Animated gradient background -->
+  <div class="gradient-bg"></div>
+  <div class="grid-overlay"></div>
+  
+  <!-- Password Overlay with Neon Login -->
+  <div id="passwordOverlay">
+    <div class="neon-login-container">
+      <div class="neon-login">
+        <div class="floating-objects">
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+          <div class="floating-object"></div>
+        </div>
+        
+        <div class="login-content">
+          <div class="login-header">
+            <div class="login-icon">
+              <i class="fas fa-ghost"></i>
+            </div>
+            <h2>GHOST PRO</h2>
+            <p>Enter your password to unlock premium features</p>
+          </div>
+          
+          <div class="input-group">
+            <input type="password" id="passwordInput" placeholder="Enter Password" autocomplete="off">
+          </div>
+          
+          <button class="login-btn" onclick="checkPassword()">UNLOCK ACCESS</button>
+          <div id="errorMsg"></div>
+          
+          <!-- Password link -->
+          <a href="#" id="passwordLink" class="password-link" style="display: none;">
+            <i class="fas fa-external-link-alt"></i> Click here for special content
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Main content -->
+  <iframe id="mainFrame" src="https://cklottery.cc/#/register?invitationCode=81158469088" style="display:none;"></iframe>
+  
+  <!-- VIP Panel -->
+  <div id="vipPanel" ondblclick="hidePanel()" style="display:none;">
+    <div class="panel-section">
+      <div class="panel-label"><i class="fas fa-hashtag"></i>Prediction</div>
+      <div class="panel-value" id="period1m">20250721100010526</div>
+    </div>
+    
+    <div class="panel-section">
+      <div class="panel-label"><i class="fas fa-clock"></i> Time</div>
+      <div class="panel-value" id="timer1m">00:10</div>
+    </div>
+    
+    <div class="panel-section">
+      <div class="panel-label"><i class="fas fa-robot"></i> AI Prediction</div>
+      <div class="panel-value" id="randomWord">Red</div>
+    </div>
+    
+    <!-- Percentage display -->
+    <div class="panel-section percentage-container">
+      <div class="panel-label"><i class="fas fa-chart-line"></i> Win Chance</div>
+      <div class="percentage-value" id="winPercentage">85%</div>
+      <div class="percentage-bar">
+        <div class="percentage-fill" id="percentageFill" style="width: 78%;"></div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Toggle Button -->
+  <button id="toggleIcon" onclick="showPanel()" title="Show Panel"><i class="fas fa-chevron-up"></i></button>
+  
+  <script>
+    // Password verification with links
+    const PASSWORD_CONFIG = {
+      "Ghost225": "https://cklottery.cc/#/register?invitationCode=81158469088",
+      "Nerox270": "https://cklottery.cc/#/register?invitationCode=61426522528",
+      "proghost225": "https://cklottery.cc/#/register?invitationCode=81158469088"
+    };
+    
+    function checkPassword() {
+      const inputVal = document.getElementById("passwordInput").value;
+      const errorMsg = document.getElementById("errorMsg");
+      const passwordLink = document.getElementById("passwordLink");
+      
+      if (PASSWORD_CONFIG.hasOwnProperty(inputVal)) {
+        localStorage.setItem("vipAccess", "true");
+        document.getElementById("passwordOverlay").style.display = "none";
+        document.getElementById("mainFrame").style.display = "block";
+        document.getElementById("vipPanel").style.display = "flex";
+        document.getElementById("vipPanel").style.animation = "fadeIn 0.8s ease-out";
+        
+        // Show password link if available
+        if (PASSWORD_CONFIG[inputVal]) {
+          passwordLink.href = PASSWORD_CONFIG[inputVal];
+          passwordLink.style.display = "block";
+          passwordLink.target = "_blank";
+        } else {
+          passwordLink.style.display = "none";
+        }
+      } else {
+        errorMsg.innerText = "❌ Incorrect password. Please try again.";
+        errorMsg.style.color = "var(--danger)";
+        document.getElementById("passwordInput").style.borderColor = "var(--danger)";
+        document.getElementById("passwordInput").style.boxShadow = "0 0 0 4px rgba(255, 77, 141, 0.2)";
+        passwordLink.style.display = "none";
+        
+        // Shake animation for error
+        document.querySelector(".neon-login").animate([
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-12px)' },
+          { transform: 'translateX(12px)' },
+          { transform: 'translateX(-12px)' },
+          { transform: 'translateX(0)' }
+        ], {
+          duration: 500
+        });
+      }
+    }
+    
+    // Handle Enter key in password field
+    document.getElementById("passwordInput").addEventListener("keypress", function(e) {
+      if (e.key === "Enter") {
+        checkPassword();
+      }
+    });
+    
+    // Create grid particles
+    function initGridParticles() {
+      const container = document.querySelector('.grid-overlay');
+      const particleCount = 80;
+      
+      for (let i = 0; i < particleCount; i++) {
+        const particle = document.createElement('div');
+        particle.style.position = 'absolute';
+        const size = Math.random() * 12 + 3;
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.background = `rgba(0, 240, 255, ${Math.random() * 0.3 + 0.1})`;
+        particle.style.borderRadius = '50%';
+        particle.style.left = `${Math.random() * 100}%`;
+        particle.style.top = `${Math.random() * 100}%`;
+        particle.style.boxShadow = '0 0 15px rgba(0, 240, 255, 0.6)';
+        particle.style.zIndex = '-1';
+        
+        // Animation
+        const duration = Math.random() * 25 + 15;
+        particle.style.animation = `float ${duration}s ease-in-out infinite`;
+        particle.style.animationDelay = `${Math.random() * 5}s`;
+        
+        container.appendChild(particle);
+      }
+    }
+    
+    // Panel controls
+    const vipPanel = document.getElementById('vipPanel');
+    const toggleIcon = document.getElementById('toggleIcon');
+    const randomWordEl = document.getElementById('randomWord');
+    const winPercentageEl = document.getElementById('winPercentage');
+    const percentageFillEl = document.getElementById('percentageFill');
+    
+    function hidePanel() {
+      vipPanel.style.display = 'none';
+      toggleIcon.style.display = 'block';
+      toggleIcon.style.animation = "fadeIn 0.6s ease-out";
+      toggleIcon.innerHTML = '<i class="fas fa-chevron-up"></i>';
+    }
+    
+    function showPanel() {
+      vipPanel.style.display = 'flex';
+      toggleIcon.style.display = 'none';
+      vipPanel.style.animation = "fadeIn 0.6s ease-out";
+    }
+    
+    let lastMinute = -1;
+    const words = ['Red', 'Green'];
+
+    function updateData() {
+      const now = new Date();
+      const seconds = now.getUTCSeconds();
+      const remainingSeconds = 60 - seconds;
+      const minutes = now.getUTCMinutes();
+      const hours = now.getUTCHours();
+      const totalMinutes = hours * 60 + minutes;
+
+      if (seconds === 0 && lastMinute !== minutes) {
+        const randomIndex = Math.floor(Math.random() * words.length);
+        const prediction = words[randomIndex];
+        randomWordEl.textContent = prediction;
+        
+        // Apply color based on prediction
+        if (prediction === 'Red') {
+          randomWordEl.className = 'panel-value prediction-Red';
+        } else {
+          randomWordEl.className = 'panel-value prediction-Green';
+        }
+        
+        // Update win percentage based on prediction
+        let winPercentage;
+        if (prediction === 'Red') {
+          winPercentage = 70 + Math.floor(Math.random() * 16); // 70-85%
+        } else {
+          winPercentage = 75 + Math.floor(Math.random() * 21); // 75-95%
+        }
+        
+        winPercentageEl.textContent = `${winPercentage}%`;
+        percentageFillEl.style.width = `${winPercentage}%`;
+        
+        lastMinute = minutes;
+      }
+
+      const year = now.getUTCFullYear();
+      const month = String(now.getUTCMonth() + 1).padStart(2, '0');
+      const day = String(now.getUTCDate()).padStart(2, '0');
+      const dateStr = `${year}${month}${day}`;
+      const periodNumber = dateStr + '1000' + String(10001 + totalMinutes);
+      document.getElementById('period1m').textContent = periodNumber;
+
+      const formattedTime = `00:${String(remainingSeconds).padStart(2, '0')}`;
+      document.getElementById('timer1m').textContent = formattedTime;
+    }
+
+    // Initialize when DOM is loaded
+    window.addEventListener("DOMContentLoaded", () => {
+      initGridParticles();
+      
+      if (localStorage.getItem("vipAccess") === "true") {
+        document.getElementById("passwordOverlay").style.display = "none";
+        document.getElementById("mainFrame").style.display = "block";
+        document.getElementById("vipPanel").style.display = "flex";
+      }
+      
+      // Initialize prediction color
+      if (randomWordEl.textContent === 'Red') {
+        randomWordEl.className = 'panel-value prediction-Red';
+      } else {
+        randomWordEl.className = 'panel-value prediction-Green';
+      }
+      
+      updateData();
+      setInterval(updateData, 1000);
+    });
+  </script>
+</body>
+</html>
